@@ -4,6 +4,11 @@
     "pin": {"value": 17,"type":"number"},
     "value": {"value": 0, "type": "number"}
   },
+  "stop":{
+    "enabled": {"value": false, "type": "boolean"},
+    "pin": {"value": 25,"type":"number"},
+    "value": {"value": 0, "type": "number"}
+  },
   "volumeUp":{
     "enabled": {"value": false, "type": "boolean"},
     "pin": {"value": 18,"type":"number"},
