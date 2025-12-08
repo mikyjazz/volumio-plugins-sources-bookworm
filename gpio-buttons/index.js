@@ -5,7 +5,7 @@ const io = require('socket.io-client');
 const gpiox = require('@iiot2k/gpiox');
 
 const socket = io.connect('http://localhost:3000');
-const actions = ["playPause", "volumeUp", "volumeDown", "previous", "next", "shutdown"];
+const actions = ["playPause", "stop", "volumeUp", "volumeDown", "previous", "next", "shutdown"];
 const DEBOUNCE_US = 1000; // microseconds
 const logPrefix = 'gpio-buttons - ';
 
@@ -188,6 +188,7 @@ GPIOButtons.prototype.listener = function(action) {
     this.logger.info(logPrefix + `🔥 ${action.toUpperCase()} TRIGGERED`);
     switch(action) {
         case 'playPause': this.playPause(); break;
+		case 'stop': this.stop(); break;
         case 'volumeUp': this.volumeUp(); break;
         case 'volumeDown': this.volumeDown(); break;
         case 'previous': this.previous(); break;
@@ -201,12 +202,28 @@ GPIOButtons.prototype.playPause = function() {
     self.logger.info(logPrefix + 'GPIO-Buttons: playPause triggered');
     socket.emit('getState', '');
     socket.once('pushState', state => {
-        if (state.status === 'play' && state.service === 'webradio') {
+		if (state.status === 'play') {
+			if (state.service === 'webradio') {
+			    const stopEnabled = this.config.get(`stop.enabled`);	
+				if (!stopEnabled) {
+					socket.emit('stop');
+				}
+			} else {
+				socket.emit('pause');
+			}
+		} else {
+			socket.emit('play');
+		}
+    });
+};
+
+GPIOButtons.prototype.stop = function() {
+    const self = this;
+    self.logger.info(logPrefix + 'GPIO-Buttons: stop triggered');
+    socket.emit('getState', '');
+    socket.once('pushState', state => {
+        if (state.status === 'play') {
             socket.emit('stop');
-        } else if (state.status === 'play') {
-            socket.emit('pause');
-        } else {
-            socket.emit('play');
         }
     });
 };
